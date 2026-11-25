@@ -1,0 +1,7 @@
+.DS_Store
+.freebuff/
+
+# Build output (regenerate with bandpick/build.sh)
+dist/
+*.tar.gz
+*.so

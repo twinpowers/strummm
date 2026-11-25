@@ -1,0 +1,112 @@
+{
+  "title": "Bandpick",
+  "children": [
+    {
+      "title": "Overview",
+      "lines": [
+        "Three guitar engines",
+        "in one: band chords",
+        "and strums, a pick",
+        "pattern, and a",
+        "tremolo arm.",
+        "The Parts page turns",
+        "each one on or off,",
+        "so it can be any of",
+        "the three alone.",
+        "Pad 36 chokes all."
+      ]
+    },
+    {
+      "title": "Parts",
+      "lines": [
+        "Bands: a pad becomes",
+        "a band-voiced chord.",
+        "Off: your own notes",
+        "are picked instead.",
+        "Pattern: steps pick",
+        "on the grid. Off: a",
+        "pad press strums at",
+        "once.",
+        "Trem: the arm bends",
+        "the pitch. Off: no",
+        "bend at all.",
+        "Bands and Pattern",
+        "both off passes your",
+        "notes through, arm",
+        "only."
+      ]
+    },
+    {
+      "title": "Strum",
+      "lines": [
+        "Band, Key, Scale:",
+        "match your pads.",
+        "Strum: ms between",
+        "notes.",
+        "Sust: ring time;",
+        "0 = hold while the",
+        "pad is down.",
+        "Dir: down/up/alt.",
+        "Oct: shift chords.",
+        "Row: AUTO uses the",
+        "octave you play."
+      ]
+    },
+    {
+      "title": "Pick",
+      "lines": [
+        "Preset loads a picking",
+        "pattern; editing a step",
+        "returns it to Custom.",
+        "Strings: how many",
+        "notes are picked.",
+        "BPM, Rate and Sync",
+        "set the pulse.",
+        "Steps: 0 strums the",
+        "chord, 1 is the lowest",
+        "note, 6 the highest.",
+        "A step past the notes",
+        "rests, so ringing",
+        "notes are not cut."
+      ]
+    },
+    {
+      "title": "Arm",
+      "lines": [
+        "Arm: bend knob.",
+        "A.Rng: semitones at",
+        "full travel. Snap",
+        "springs it back after",
+        "Hold.",
+        "P.Dive: depth of a",
+        "pad press. Sens: how",
+        "hard to press.",
+        "Auto/ATime: dip on",
+        "every new note.",
+        "Full scale is 12",
+        "semitones: set the",
+        "synth's bend range",
+        "to 12."
+      ]
+    },
+    {
+      "title": "Play",
+      "lines": [
+        "Velo: fixed level,",
+        "0 = follow the pad.",
+        "Human: loose feel.",
+        "Mute: palm-mute chug.",
+        "Chord: 0 steps strum",
+        "the chord; off = rest.",
+        "Dive/Glide: dip per",
+        "step, summed with arm.",
+        "At>Fx: pad pressure",
+        "to Bandamp Press.",
+        "At.Thru on Parts:",
+        "EAT keeps pressure",
+        "from the synth so it",
+        "does not dive twice."
+      ]
+    }
+  ]
+}

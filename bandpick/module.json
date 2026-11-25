@@ -1,0 +1,103 @@
+{
+  "id": "bandpick",
+  "name": "Bandpick",
+  "abbrev": "BPK",
+  "version": "0.2.3",
+  "api_version": 2,
+  "component_type": "midi_fx",
+  "description": "Band-voiced guitar strummer, string picker and tremolo arm in one, each switchable.",
+  "author": "Dan",
+  "capabilities": {
+    "chainable": true,
+    "component_type": "midi_fx",
+    "ui_hierarchy": {
+      "levels": {
+        "root": {
+          "name": "Bandpick",
+          "params": [
+            {"key": "band", "short_name": "Band", "name": "Band", "type": "enum", "options_as_string": true, "options": ["CURE", "LUSH", "MBV", "MARR", "TRAD", "U2", "JOYDIV", "COCTEAU", "RIDE", "SLOWDIVE", "GANG4", "SIOUXSIE"], "default": 0},
+            {"key": "key", "short_name": "Key", "name": "Key", "type": "enum", "options_as_string": true, "options": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], "default": 0},
+            {"key": "scale", "short_name": "Scale", "name": "Scale", "type": "enum", "options_as_string": true, "options": ["MAJOR", "MINOR", "DORIAN", "PHRYGIAN", "LYDIAN", "MIXOLYD", "LOCRIAN", "HARM MIN", "MELOD MIN", "MAJ PENT", "MIN PENT", "BLUES", "WHOLE", "HUNG MIN", "SPANISH", "HIROJOSHI"], "default": 0},
+            {"key": "strum", "short_name": "Strum", "name": "Strum", "type": "int", "min": 2, "max": 80, "default": 22, "step": 1, "unit": "ms"},
+            {"key": "sust", "short_name": "Sust", "name": "Sustain", "type": "int", "min": 0, "max": 100, "default": 39, "step": 1},
+            {"key": "dir", "short_name": "Dir", "name": "Direction", "type": "enum", "options_as_string": true, "options": ["DOWN", "UP", "ALT"], "default": 2},
+            {"key": "oct", "short_name": "Oct", "name": "Octave", "type": "int", "min": -3, "max": 3, "default": 0, "step": 1},
+            {"key": "row", "short_name": "Row", "name": "Row", "type": "enum", "options_as_string": true, "options": ["AUTO", "ROW1", "ROW2"], "default": 0},
+            {"level": "pick", "label": "Pick"},
+            {"level": "parts", "label": "Parts"}
+          ],
+          "knobs": ["band", "key", "scale", "strum", "sust", "dir", "oct", "row"]
+        },
+        "pick": {
+          "name": "Pick",
+          "params": [
+            {"key": "preset", "short_name": "Preset", "name": "Preset", "type": "enum", "options_as_string": true, "options": ["Custom", "Strum", "Up", "Down", "Alt", "Travis", "Gallop", "Pedal", "Cascade", "Sweep", "Skip", "Tremolo"], "default": 0},
+            {"key": "strings", "short_name": "Strings", "name": "Strings", "type": "int", "min": 1, "max": 6, "default": 6, "step": 1},
+            {"key": "bpm", "short_name": "BPM", "name": "BPM", "type": "int", "min": 40, "max": 240, "default": 120, "step": 1},
+            {"key": "division", "short_name": "Rate", "name": "Rate", "type": "enum", "options_as_string": true, "options": ["1/4", "1/8", "1/16"], "default": 1},
+            {"key": "sync", "short_name": "Sync", "name": "Sync", "type": "enum", "options_as_string": true, "options": ["Free", "Clock"], "default": 0},
+            {"key": "length", "short_name": "Length", "name": "Length", "type": "int", "min": 1, "max": 8, "default": 8, "step": 1},
+            {"level": "steps", "label": "Steps"},
+            {"level": "play", "label": "Play"}
+          ],
+          "knobs": ["preset", "strings", "bpm", "division", "sync", "length"]
+        },
+        "steps": {
+          "name": "Pick Steps",
+          "params": [
+            {"key": "step1", "name": "Step 1", "type": "int", "min": 0, "max": 6, "default": 0, "step": 1},
+            {"key": "step2", "name": "Step 2", "type": "int", "min": 0, "max": 6, "default": 1, "step": 1},
+            {"key": "step3", "name": "Step 3", "type": "int", "min": 0, "max": 6, "default": 2, "step": 1},
+            {"key": "step4", "name": "Step 4", "type": "int", "min": 0, "max": 6, "default": 3, "step": 1},
+            {"key": "step5", "name": "Step 5", "type": "int", "min": 0, "max": 6, "default": 4, "step": 1},
+            {"key": "step6", "name": "Step 6", "type": "int", "min": 0, "max": 6, "default": 3, "step": 1},
+            {"key": "step7", "name": "Step 7", "type": "int", "min": 0, "max": 6, "default": 2, "step": 1},
+            {"key": "step8", "name": "Step 8", "type": "int", "min": 0, "max": 6, "default": 1, "step": 1}
+          ],
+          "knobs": ["step1", "step2", "step3", "step4", "step5", "step6", "step7", "step8"]
+        },
+        "play": {
+          "name": "Play",
+          "params": [
+            {"key": "velo", "short_name": "Velo", "name": "Velocity", "type": "int", "min": 0, "max": 127, "default": 100, "step": 1},
+            {"key": "human", "short_name": "Human", "name": "Humanize", "type": "int", "min": 0, "max": 100, "default": 0, "step": 1},
+            {"key": "mute", "short_name": "Mute", "name": "Mute", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 0},
+            {"key": "dive", "short_name": "Dive", "name": "Step Dive", "type": "int", "min": 0, "max": 100, "default": 0, "step": 1},
+            {"key": "glide", "short_name": "Glide", "name": "Dive Glide", "type": "int", "min": 0, "max": 100, "default": 50, "step": 1},
+            {"key": "atfx", "short_name": "At>Fx", "name": "Pressure To FX", "type": "enum", "options_as_string": true, "options": ["OFF", "FX1", "FX2"], "default": 0},
+            {"key": "chord", "short_name": "Chord", "name": "Chord Strum", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 1},
+            {"level": "arm", "label": "Arm"}
+          ],
+          "knobs": ["velo", "human", "mute", "dive", "glide", "atfx", "chord"]
+        },
+        "arm": {
+          "name": "Tremolo Arm",
+          "params": [
+            {"key": "arm", "short_name": "Arm", "name": "Arm", "type": "int", "min": -100, "max": 100, "default": 0, "step": 1},
+            {"key": "armrng", "short_name": "A.Rng", "name": "Arm Range", "type": "int", "min": 1, "max": 12, "default": 12, "step": 1, "unit": "st"},
+            {"key": "snap", "short_name": "Snap", "name": "Snap", "type": "int", "min": 0, "max": 100, "default": 0, "step": 1},
+            {"key": "ahold", "short_name": "Hold", "name": "Arm Hold", "type": "int", "min": 0, "max": 100, "default": 40, "step": 1},
+            {"key": "pdive", "short_name": "P.Dive", "name": "Pressure Dive", "type": "int", "min": -12, "max": 12, "default": 0, "step": 1, "unit": "st"},
+            {"key": "sens", "short_name": "Sens", "name": "Pressure Sens", "type": "int", "min": 0, "max": 100, "default": 60, "step": 1},
+            {"key": "auto", "short_name": "Auto", "name": "Auto Dip", "type": "int", "min": -12, "max": 12, "default": 0, "step": 1, "unit": "st"},
+            {"key": "atime", "short_name": "ATime", "name": "Auto Dip Time", "type": "int", "min": 0, "max": 100, "default": 50, "step": 1}
+          ],
+          "knobs": ["arm", "armrng", "snap", "ahold", "pdive", "sens", "auto", "atime"]
+        },
+        "parts": {
+          "name": "Parts",
+          "params": [
+            {"key": "bands", "short_name": "Bands", "name": "Band Chords", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 1},
+            {"key": "pattern", "short_name": "Pattern", "name": "Pick Pattern", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 1},
+            {"key": "trem", "short_name": "Trem", "name": "Tremolo", "access": "readwrite", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 1},
+            {"key": "at_thru", "short_name": "At.Thru", "name": "Pressure Thru", "type": "enum", "options_as_string": true, "options": ["EAT", "PASS"], "default": 1},
+            {"key": "w_depth", "short_name": "W.Dpth", "name": "Wobble Depth", "type": "int", "min": 0, "max": 100, "default": 0, "step": 1},
+            {"key": "w_rate", "short_name": "W.Rate", "name": "Wobble Rate", "type": "int", "min": 0, "max": 100, "default": 35, "step": 1},
+            {"key": "tpreset", "short_name": "T.Preset", "name": "Arm Preset", "type": "enum", "options_as_string": true, "options": ["INIT", "Dive Bomb", "Shallow Dip", "Whammy Rise", "Arm Dip", "Slow Scoop", "Spring Arm", "Spring Whammy", "Drifting Tape", "Dive and Dip"], "default": 0}
+          ],
+          "knobs": ["bands", "pattern", "trem", "at_thru", "w_depth", "w_rate", "tpreset"]
+        }
+      }
+    }
+  }
+}

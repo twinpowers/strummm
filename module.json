@@ -1,0 +1,44 @@
+{
+  "id": "guitar_pick",
+  "name": "Guitar Pick",
+  "abbrev": "PICK",
+  "version": "0.2.1",
+  "api_version": 2,
+  "component_type": "midi_fx",
+  "description": "Pick held chords in an editable pattern, letting notes ring.",
+  "capabilities": {
+    "chainable": true,
+    "component_type": "midi_fx",
+    "ui_hierarchy": {
+      "levels": {
+        "root": {
+          "name": "Guitar Pick",
+          "params": [
+            {"key": "preset", "short_name": "Preset", "name": "Preset", "type": "enum", "options_as_string": true, "options": ["Custom", "Up", "Down", "Alt", "Travis", "Gallop", "Pedal", "Cascade", "Sweep", "Skip", "Tremolo"], "default": 0},
+            {"key": "voices", "short_name": "Voices", "name": "Chord Notes", "type": "int", "min": 1, "max": 6, "default": 6, "step": 1},
+            {"key": "bpm", "short_name": "BPM", "name": "BPM", "type": "int", "min": 40, "max": 240, "default": 120, "step": 1},
+            {"key": "division", "short_name": "Rate", "name": "Rate", "type": "enum", "options_as_string": true, "options": ["1/4", "1/8", "1/16"], "default": 1},
+            {"key": "sync", "short_name": "Sync", "name": "Sync", "type": "enum", "options_as_string": true, "options": ["Free", "Clock"], "default": 0},
+            {"key": "length", "short_name": "Length", "name": "Length", "type": "int", "min": 1, "max": 8, "default": 8, "step": 1},
+            {"level": "pattern", "label": "Pattern"}
+          ],
+          "knobs": ["preset", "voices", "bpm", "division", "sync", "length"]
+        },
+        "pattern": {
+          "name": "Pick Pattern",
+          "params": [
+            {"key": "step1", "name": "Step 1", "type": "int", "min": 0, "max": 6, "default": 1, "step": 1},
+            {"key": "step2", "name": "Step 2", "type": "int", "min": 0, "max": 6, "default": 3, "step": 1},
+            {"key": "step3", "name": "Step 3", "type": "int", "min": 0, "max": 6, "default": 2, "step": 1},
+            {"key": "step4", "name": "Step 4", "type": "int", "min": 0, "max": 6, "default": 3, "step": 1},
+            {"key": "step5", "name": "Step 5", "type": "int", "min": 0, "max": 6, "default": 1, "step": 1},
+            {"key": "step6", "name": "Step 6", "type": "int", "min": 0, "max": 6, "default": 3, "step": 1},
+            {"key": "step7", "name": "Step 7", "type": "int", "min": 0, "max": 6, "default": 2, "step": 1},
+            {"key": "step8", "name": "Step 8", "type": "int", "min": 0, "max": 6, "default": 3, "step": 1}
+          ],
+          "knobs": ["step1", "step2", "step3", "step4", "step5", "step6", "step7", "step8"]
+        }
+      }
+    }
+  }
+}

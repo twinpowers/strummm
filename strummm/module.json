@@ -1,7 +1,7 @@
 {
-  "id": "bandpick",
-  "name": "Bandpick",
-  "abbrev": "BPK",
+  "id": "strummm",
+  "name": "STRUMMM",
+  "abbrev": "STRM",
   "version": "0.2.7",
   "api_version": 2,
   "component_type": "midi_fx",
@@ -13,7 +13,7 @@
     "ui_hierarchy": {
       "levels": {
         "root": {
-          "name": "Bandpick",
+          "name": "STRUMMM",
           "params": [
             {"key": "band", "short_name": "Band", "name": "Band", "type": "enum", "options_as_string": true, "options": ["CURE", "LUSH", "MBV", "MARR", "TRAD", "U2", "JOYDIV", "COCTEAU", "RIDE", "SLOWDIVE", "GANG4", "SIOUXSIE"], "default": 0},
             {"key": "key", "short_name": "Key", "name": "Key", "type": "enum", "options_as_string": true, "options": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], "default": 0},

@@ -1,5 +1,5 @@
 /*
- * Bandpick - a Schwung MIDI FX: one pad strums a band-voiced guitar chord, a pattern picks its
+ * STRUMMM - a Schwung MIDI FX: one pad strums a band-voiced guitar chord, a pattern picks its
  * strings one at a time, and a tremolo arm bends it.
  *
  * Three engines, each switched on its own PARTS page so this one module can be any of the three
@@ -1010,7 +1010,7 @@ static int bp_get(bs_t *b, const char *key, char *buf, int buf_len)
     if (!b || !key || !buf || buf_len <= 1) return -1;
     const char *colon = strrchr(key, ':');
     if (colon) key = colon + 1;
-    if (!strcmp(key, "name")) return snprintf(buf, (size_t)buf_len, "Bandpick");
+    if (!strcmp(key, "name")) return snprintf(buf, (size_t)buf_len, "STRUMMM");
     if (!strcmp(key, "state")) return build_state(b, buf, buf_len);
     const int i = pindex(key);
     if (i < 0) return -1;
@@ -1148,7 +1148,7 @@ static void forward_pressure(inst_t *i, float press)
     if (fabsf(press - i->last_at) < 0.004f) return;
     i->last_at = press;
     if (!g_host || !g_host->mod_emit_value) return;
-    g_host->mod_emit_value(g_host->mod_host_ctx, "bandpick_at", dest == 1 ? "fx1" : "fx2",
+    g_host->mod_emit_value(g_host->mod_host_ctx, "strummm_at", dest == 1 ? "fx1" : "fx2",
                            "press", press, 1.0f, 0.0f, 0, 1);
 }
 
@@ -1177,7 +1177,7 @@ static void fx_set_param(void *p, const char *k, const char *v)
     if (!p || !k || !v) return;
     bp_set(&((inst_t *)p)->b, k, v);
     if (strstr(k, "atfx") && !strcmp(v, "OFF") && g_host && g_host->mod_clear_source)
-        g_host->mod_clear_source(g_host->mod_host_ctx, "bandpick_at");
+        g_host->mod_clear_source(g_host->mod_host_ctx, "strummm_at");
 }
 
 static int fx_get_param(void *p, const char *k, char *buf, int n)
@@ -1198,6 +1198,6 @@ midi_fx_api_v1_t *move_midi_fx_init(const host_api_v1_t *host)
     g_api.tick             = fx_tick;
     g_api.set_param        = fx_set_param;
     g_api.get_param        = fx_get_param;
-    if (host && host->log) host->log("bandpick " BP_VERSION ": loaded");
+    if (host && host->log) host->log("strummm " BP_VERSION ": loaded");
     return &g_api;
 }

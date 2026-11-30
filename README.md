@@ -1,4 +1,4 @@
-# Bandpick
+# STRUMMM
 
 A Schwung MIDI FX for the Ableton Move that combines three guitar-playing engines into one
 module, each switchable on its own:
@@ -17,12 +17,12 @@ arm dips, or all three at once.
 Copy the module to the Move's Schwung MIDI FX folder:
 
 ```sh
-bandpick/dist/bandpick/{dsp.so,module.json,help.json} \
-  → move.local:/data/UserData/schwung/modules/midi_fx/bandpick/
+strummm/dist/strummm/{dsp.so,module.json,help.json} \
+  → move.local:/data/UserData/schwung/modules/midi_fx/strummm/
 chmod 755 dsp.so
 ```
 
-It then appears in the Schwung module browser and at `http://move.local:7700/modules/bandpick`.
+It then appears in the Schwung module browser and at `http://move.local:7700/modules/strummm`.
 Reload the module after replacing `dsp.so`.
 
 ## Build
@@ -30,17 +30,17 @@ Reload the module after replacing `dsp.so`.
 Needs Docker (aarch64 cross-compiler image, no credentials):
 
 ```sh
-bash bandpick/build.sh        # → bandpick/dist/bandpick-module.tar.gz
+bash strummm/build.sh        # → strummm/dist/strummm-module.tar.gz
 ```
 
 ## Layout
 
 ```
-bandpick/bandpick.c        the whole module: DSP, params, MIDI wiring
-bandpick/module.json       params, UI hierarchy (6 pages), defaults
-bandpick/help.json         on-device help text
-bandpick/voicings.h        band/chord voicing tables
-bandpick/host/             host ABI headers (midi_fx_api_v1.h, plugin_api_v1.h)
+strummm/strummm.c        the whole module: DSP, params, MIDI wiring
+strummm/module.json       params, UI hierarchy (6 pages), defaults
+strummm/help.json         on-device help text
+strummm/voicings.h        band/chord voicing tables
+strummm/host/             host ABI headers (midi_fx_api_v1.h, plugin_api_v1.h)
 legacy/guitar_pick/        the original standalone Guitar Pick module, kept for reference
 ```
 
@@ -49,6 +49,6 @@ legacy/guitar_pick/        the original standalone Guitar Pick module, kept for 
 - The host infers a **momentary trigger** for any two-state param whose name contains one of its
   verbs (`arm`, `clear`, `reset`, `fire`, `save`, `capture`, …). Name boolean params accordingly —
   that is why the arm switch is called `Tremolo` and not `Tremolo Arm`.
-- `legacy/guitar_pick/guitar_pick.c` builds the same way as Bandpick
+- `legacy/guitar_pick/guitar_pick.c` builds the same way as STRUMMM
   (`aarch64-linux-gnu-gcc -std=c11 -O2 -shared -fPIC guitar_pick.c -o dsp.so`); it has no
   Bandstrum or Tremarm.

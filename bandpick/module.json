@@ -2,7 +2,7 @@
   "id": "bandpick",
   "name": "Bandpick",
   "abbrev": "BPK",
-  "version": "0.2.3",
+  "version": "0.2.5",
   "api_version": 2,
   "component_type": "midi_fx",
   "description": "Band-voiced guitar strummer, string picker and tremolo arm in one, each switchable.",
@@ -66,9 +66,10 @@
             {"key": "glide", "short_name": "Glide", "name": "Dive Glide", "type": "int", "min": 0, "max": 100, "default": 50, "step": 1},
             {"key": "atfx", "short_name": "At>Fx", "name": "Pressure To FX", "type": "enum", "options_as_string": true, "options": ["OFF", "FX1", "FX2"], "default": 0},
             {"key": "chord", "short_name": "Chord", "name": "Chord Strum", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 1},
+            {"key": "quant", "short_name": "Ch.In", "name": "Chord In", "type": "enum", "options_as_string": true, "options": ["OFF", "BAR", "1/2", "1/4", "1/8", "1/16"], "default": 0},
             {"level": "arm", "label": "Arm"}
           ],
-          "knobs": ["velo", "human", "mute", "dive", "glide", "atfx", "chord"]
+          "knobs": ["velo", "human", "mute", "dive", "glide", "atfx", "chord", "quant"]
         },
         "arm": {
           "name": "Tremolo Arm",
@@ -90,12 +91,13 @@
             {"key": "bands", "short_name": "Bands", "name": "Band Chords", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 1},
             {"key": "pattern", "short_name": "Pattern", "name": "Pick Pattern", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 1},
             {"key": "trem", "short_name": "Trem", "name": "Tremolo", "access": "readwrite", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 1},
+            {"key": "twelve", "short_name": "12Str", "name": "12 String", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 0},
             {"key": "at_thru", "short_name": "At.Thru", "name": "Pressure Thru", "type": "enum", "options_as_string": true, "options": ["EAT", "PASS"], "default": 1},
             {"key": "w_depth", "short_name": "W.Dpth", "name": "Wobble Depth", "type": "int", "min": 0, "max": 100, "default": 0, "step": 1},
             {"key": "w_rate", "short_name": "W.Rate", "name": "Wobble Rate", "type": "int", "min": 0, "max": 100, "default": 35, "step": 1},
             {"key": "tpreset", "short_name": "T.Preset", "name": "Arm Preset", "type": "enum", "options_as_string": true, "options": ["INIT", "Dive Bomb", "Shallow Dip", "Whammy Rise", "Arm Dip", "Slow Scoop", "Spring Arm", "Spring Whammy", "Drifting Tape", "Dive and Dip"], "default": 0}
           ],
-          "knobs": ["bands", "pattern", "trem", "at_thru", "w_depth", "w_rate", "tpreset"]
+          "knobs": ["bands", "pattern", "trem", "twelve", "at_thru", "w_depth", "w_rate", "tpreset"]
         }
       }
     }

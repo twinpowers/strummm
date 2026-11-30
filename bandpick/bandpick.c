@@ -23,7 +23,7 @@
 
 #include "voicings.h"
 
-#define BP_VERSION "0.2.3"
+#define BP_VERSION "0.2.5"
 
 /* ---- parameters ------------------------------------------------------------- */
 
@@ -39,6 +39,10 @@ enum {
     P_W_DEPTH, P_W_RATE, P_AT_THRU, P_TPRESET,
     /* the switches that make each engine independent */
     P_BANDS, P_PATTERN, P_TREM, P_CHORD,
+    /* when a new chord takes over */
+    P_QUANT,
+    /* voicing */
+    P_TWELVE,
     P_STEP1,
     P_STEPN = P_STEP1 + 8,
     NPARAMS = P_STEPN
@@ -101,6 +105,8 @@ static const pdef_t kP[NPARAMS] = {
     [P_PATTERN] = {"pattern", "PATTERN", 1, 0, 1, 1, "OFF,ON", NULL},
     [P_TREM]    = {"trem",  "TREM",  1, 0, 1, 1, "OFF,ON", NULL},
     [P_CHORD]   = {"chord", "CHORD", 1, 0, 1, 1, "OFF,ON", NULL},
+    [P_QUANT]   = {"quant", "CH.IN", 1, 0, 5, 0, "OFF,BAR,1/2,1/4,1/8,1/16", NULL},
+    [P_TWELVE]  = {"twelve", "12STR", 1, 0, 1, 0, "OFF,ON", NULL},
     [P_STEP1 + 0] = {"step1", "STEP 1", 0, 0, 6, 0, NULL, NULL},
     [P_STEP1 + 1] = {"step2", "STEP 2", 0, 0, 6, 1, NULL, NULL},
     [P_STEP1 + 2] = {"step3", "STEP 3", 0, 0, 6, 2, NULL, NULL},
@@ -189,6 +195,7 @@ static void table_degree(const scale_t *sc, int deg, int *tab, int *tdeg)
 }
 
 #define NQ 192
+#define NSTR 12                 /* six strings, each with a pair when 12-string is on */
 #define MUTE_MS 150
 #define RANGE_SEMIS 12.0f
 #define BEND_CENTRE 8192
@@ -265,7 +272,7 @@ typedef struct {
     int      v[NPARAMS];
     uint64_t now;             /* samples */
     ev_t     q[NQ];
-    sstate_t s[6];
+    sstate_t s[NSTR];
     int      alt;             /* next ALT strum goes up */
     int      pedal;
     int      last_ch;
@@ -278,6 +285,11 @@ typedef struct {
     /* the pattern */
     int      position, pending, clocks, transport;
     double   samples_left;
+    /* a chord waiting for the CHORD IN grid */
+    int      quant_on, quant_note, quant_vel, quant_ch, quant_first;
+    uint64_t quant_at;        /* Free mode: the sample it lands on */
+    int      quant_wait;      /* Clock mode: clocks until it lands */
+    int      beat_clocks;     /* clocks since the bar started, 0..95 */
     /* the step dive, in 14-bit bend units; summed with the arm's bend */
     int      dip;
     uint64_t dip_next;
@@ -463,6 +475,26 @@ static void push_note(bs_t *b, int slot, int pitch, int vel, int ch,
     e->src = src; e->hold = hold;
 }
 
+/* The string state a note occupies: with 12-string on each string has a pair, so string i uses
+ * slots 2i and 2i+1 and the partner never damps the string it doubles. */
+static int nslot(const bs_t *b, int i, int partner)
+{
+    return (b->v[P_TWELVE] && b->v[P_BANDS]) ? i * 2 + partner : i;
+}
+
+/* The second string of a pair: the four low strings double an octave up, the B and top E in unison.
+ * It sits a hair behind the main string, because two strings of a pair never strike together. */
+static void pair_note(bs_t *b, int slot, int pitch, int vel, int ch, float t_ms,
+                      int sus, int sr, int src, int hold)
+{
+    if (!b->v[P_TWELVE] || !b->v[P_BANDS]) return;
+    const int octave = slot <= 3;
+    const int p2 = pitch + (octave ? 12 : 0);
+    if (p2 > 127) return;
+    push_note(b, nslot(b, slot, 1), p2, vel - (octave ? 8 : 4), ch,
+              b->now + (uint64_t)((t_ms + 1.5f) * (float)sr / 1000.0f), sus, sr, src, hold);
+}
+
 /* One finger across every string: a strum of the band chord, or of your held notes. */
 static void strum_all(bs_t *b, int sr)
 {
@@ -493,8 +525,9 @@ static void strum_all(bs_t *b, int sr)
         int vel = (b->v[P_VELO] > 0 ? b->v[P_VELO] : s->vel) - step * 2 + (int)(hum * 12.0f * jit(b));
         if (b->v[P_MUTE]) vel = vel * 8 / 10;
         b->last_ch = s->ch;
-        push_note(b, s->slot, s->pitch, vel, s->ch,
+        push_note(b, nslot(b, s->slot, 0), s->pitch, vel, s->ch,
                   b->now + (uint64_t)(t * (float)sr / 1000.0f), sus, sr, s->src, hold);
+        pair_note(b, s->slot, s->pitch, vel, s->ch, t, sus, sr, s->src, hold);
         delay_ms += (float)gap;
     }
 }
@@ -514,14 +547,16 @@ static int pick_note(bs_t *b, int rank, int sr)
     if (b->v[P_MUTE]) vel = vel * 8 / 10;
 
     b->last_ch = s->ch;
-    push_note(b, s->slot, s->pitch, vel, s->ch, b->now, sust_ms(b), sr, s->src, is_hold(b));
+    push_note(b, nslot(b, s->slot, 0), s->pitch, vel, s->ch, b->now, sust_ms(b), sr, s->src, is_hold(b));
+    pair_note(b, s->slot, s->pitch, vel, s->ch, 0.0f, sust_ms(b), sr, s->src, is_hold(b));
     return 1;
 }
 
 static void choke(bs_t *b)
 {
+    b->quant_on = 0;
     q_purge_pending_on(b);
-    for (int i = 0; i < 6; i++) if (b->s[i].on) b->s[i].off_due = 0;
+    for (int i = 0; i < NSTR; i++) if (b->s[i].on) b->s[i].off_due = 0;
     b->dip = BEND_CENTRE;
 }
 
@@ -529,7 +564,7 @@ static void choke(bs_t *b)
  * delay a note-off but never lose it. */
 static int drain(bs_t *b, uint8_t out[][3], int lens[], int max_out, int n)
 {
-    for (int i = 0; i < 6 && n < max_out; i++) {
+    for (int i = 0; i < NSTR && n < max_out; i++) {
         sstate_t *s = &b->s[i];
         if (s->on && s->off_due <= b->now) {
             out[n][0] = (uint8_t)(0x80 | s->ch); out[n][1] = (uint8_t)s->pitch; out[n][2] = 0; lens[n++] = 3;
@@ -716,6 +751,67 @@ static void hold_remove(bs_t *b, int note)
 
 static void hold_clear(bs_t *b) { b->nheld = 0; }
 
+/* Put a chord in place now: voice it, start the arm's auto dip, and strum it when the pattern
+ * is off (Bandstrum). `first` means no pad was held before this chord. */
+static void apply_chord(bs_t *b, int note, int vel, int ch, int first, int sr)
+{
+    b->chord_note = note; b->chord_vel = vel; b->chord_ch = ch;
+    b->last_ch = ch;
+    if (b->v[P_BANDS]) voice_for_note(b, note);
+    if (b->v[P_TREM] && b->v[P_AUTO] != 0) { b->auto_t = 0.0f; b->auto_on = 1; }
+
+    if (b->v[P_PATTERN]) {
+        /* A fresh chord starts the pattern at step 1; a chord change joins on the running pulse.
+         * In Free mode the step fires now; in Clock mode the next clock quantum fires it. */
+        if (first) { b->position = 0; if (!b->v[P_SYNC]) b->pending = 1; }
+    } else if (b->v[P_BANDS]) {
+        strum_all(b, sr);                    /* Bandstrum: a pad is a strum */
+    }
+}
+
+/* ---- chord in: when a new chord takes over ---------------------------------- */
+
+/* The grid CHORD IN picks: a 4/4 bar, then 1/2, 1/4, 1/8 and 1/16 of it. */
+static uint64_t quant_samples(const bs_t *b, int sr)
+{
+    const int q = clampi(b->v[P_QUANT], 1, 5);
+    double s = (double)sr * 240.0 / (double)b->v[P_BPM] / (double)(1 << (q - 1));
+    if (s < 1.0) s = 1.0;
+    return (uint64_t)(s + 0.5);
+}
+
+/* The same grid in MIDI clocks: 24 to a beat, so 96 to the bar. */
+static int quant_clocks(const bs_t *b)
+{
+    return 96 >> (clampi(b->v[P_QUANT], 1, 5) - 1);
+}
+
+static void land_chord(bs_t *b)
+{
+    if (!b->quant_on) return;
+    b->quant_on = 0;
+    b->quant_wait = 0;
+    apply_chord(b, b->quant_note, b->quant_vel, b->quant_ch, b->quant_first, b->sr);
+}
+
+/* A pad that changes the chord while CHORD IN is on keeps the old chord sounding; the new one takes
+ * over on the next grid line, so a chord never lands half way through a strum or a bar. */
+static void quant_schedule(bs_t *b, int note, int vel, int ch, int first, int sr)
+{
+    b->quant_first = b->quant_on ? (b->quant_first | first) : first;
+    b->quant_on = 1;
+    b->quant_note = note; b->quant_vel = vel; b->quant_ch = ch;
+
+    if (b->v[P_SYNC]) {
+        const int qc = quant_clocks(b);
+        b->quant_wait = qc - (b->beat_clocks % qc);
+        if (b->quant_wait <= 0) b->quant_wait = qc;
+    } else {
+        const uint64_t qs = quant_samples(b, sr);
+        b->quant_at = b->now + (qs - b->now % qs);
+    }
+}
+
 static void on_note(bs_t *b, int note, int vel, int ch, int sr)
 {
     if (note == 36) { choke(b); hold_clear(b); b->pending = 0; b->position = 0; return; }
@@ -724,24 +820,18 @@ static void on_note(bs_t *b, int note, int vel, int ch, int sr)
     hold_add(b, note, vel, ch);
     b->chord_ch = ch; b->last_ch = ch;
 
-    b->chord_note = note; b->chord_vel = vel;
-    if (b->v[P_BANDS]) voice_for_note(b, note);
-    if (b->v[P_TREM] && b->v[P_AUTO] != 0) { b->auto_t = 0.0f; b->auto_on = 1; }
-
-    if (b->v[P_PATTERN]) {
-        /* A fresh chord starts the pattern at step 1; a chord change joins on the running pulse.
-         * In Free mode the step fires now; in Clock mode the next clock quantum fires it. */
-        if (was_empty) { b->position = 0; if (!b->v[P_SYNC]) b->pending = 1; }
-    } else if (b->v[P_BANDS]) {
-        strum_all(b, sr);                    /* Bandstrum: a pad is a strum */
-    }
+    /* CHORD IN is about the band chord itself; with BANDS off the pads are picked directly, so
+     * there is nothing to hold back. */
+    if (b->v[P_QUANT] && b->v[P_BANDS]) quant_schedule(b, note, vel, ch, was_empty, sr > 0 ? sr : b->sr);
+    else apply_chord(b, note, vel, ch, was_empty, sr);
 }
 
 /* A pad is let go: in HOLD mode its notes stop now; any still waiting to sound stop soon after. */
 static void release_note(bs_t *b, int note, int sr)
 {
     hold_remove(b, note);
-    for (int i = 0; i < 6; i++)
+    if (b->quant_note == note) b->quant_on = 0;      /* the pad that was waiting went away */
+    for (int i = 0; i < NSTR; i++)
         if (b->s[i].on && b->s[i].hold && b->s[i].src == note) b->s[i].off_due = b->now;
     for (int i = 0; i < NQ; i++)
         if (b->q[i].kind == 1 && b->q[i].hold && b->q[i].src == note)
@@ -872,10 +962,22 @@ static void bp_set(bs_t *b, const char *key, const char *val)
     else if (i >= P_STEP1 && i < P_STEPN) b->v[P_PRESET] = 0;   /* hand edited: no longer the preset */
     else if (i == P_LENGTH) b->position %= b->v[P_LENGTH];
     else if (i == P_DIV) b->clocks = 0;
-    else if (i == P_SYNC) { b->clocks = 0; b->pending = 0; b->samples_left = 0; }
+    else if (i == P_SYNC) {
+        b->clocks = 0; b->pending = 0; b->samples_left = 0;
+        if (b->quant_on) land_chord(b);                /* the grid changed under it */
+    }
+    else if (i == P_QUANT) {
+        if (x == 0 && b->quant_on) land_chord(b);      /* OFF: play the waiting chord now */
+    }
+    else if (i == P_TWELVE) {
+        /* The string slots move over: let what is ringing stop cleanly and start again. */
+        q_purge_pending_on(b);
+        for (int k = 0; k < NSTR; k++) if (b->s[k].on) b->s[k].off_due = 0;
+    }
     else if (i == P_BANDS) {
         /* Switching the chord engine on mid-hold revoices the pad that is down. */
         if (x != 0 && was == 0 && b->nheld) voice_for_note(b, b->chord_note);
+        b->quant_on = 0;                              /* no waiting chord without the engine */
         b->pending = 0; b->position = 0;
     } else if (i == P_PATTERN) {
         b->pending = 0; b->position = 0;
@@ -960,11 +1062,17 @@ static int bp_midi(bs_t *b, const uint8_t *in, int len, uint8_t out[][3], int le
     else if (in[0] == 0xF8 && b->transport == 0) b->transport = 1;
 
     if (b->v[P_SYNC]) {
-        if (in[0] == 0xFA) { b->clocks = 0; b->position = 0; b->pending = b->nheld > 0; }
-        else if (in[0] == 0xFC) {
+        if (in[0] == 0xFA) {
+            b->clocks = 0; b->beat_clocks = 0; b->position = 0;
+            if (b->quant_on) land_chord(b);           /* a bar starts here: the chord lands */
+            b->pending = b->nheld > 0;
+        } else if (in[0] == 0xFC) {
             b->pending = 0;
-            for (int i = 0; i < 6; i++) if (b->s[i].on) b->s[i].off_due = 0;
+            b->beat_clocks = 0;
+            for (int i = 0; i < NSTR; i++) if (b->s[i].on) b->s[i].off_due = 0;
         } else if (in[0] == 0xF8 && b->transport == 1) {
+            b->beat_clocks = (b->beat_clocks + 1) % 96;
+            if (b->quant_on && b->quant_wait > 0 && --b->quant_wait == 0) land_chord(b);
             const int ppqn = 24 / div_mult(b);
             if (++b->clocks >= ppqn) { b->clocks = 0; if (b->nheld) b->pending = 1; }
         }
@@ -980,6 +1088,12 @@ static int bp_tick(bs_t *b, int frames, int sr, uint8_t out[][3], int lens[], in
     if (b->v[P_TREM]) trem_step(b, frames > 0 ? frames : 0, sr);
     int n = emit_bend(b, out, lens, max_out, 0);
     n = drain(b, out, lens, max_out, n);
+
+    /* Free mode: a chord waiting on the CHORD IN grid takes over here. */
+    if (b->quant_on && !b->v[P_SYNC] && b->now >= b->quant_at) {
+        land_chord(b);
+        n = drain(b, out, lens, max_out, n);
+    }
 
     if (!b->nheld || !b->v[P_PATTERN]) return n;
     src_t any[8];

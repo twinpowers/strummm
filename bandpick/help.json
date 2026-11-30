@@ -49,7 +49,11 @@
         "Dir: down/up/alt.",
         "Oct: shift chords.",
         "Row: AUTO uses the",
-        "octave you play."
+        "octave you play.",
+        "12 Str (Parts):",
+        "every string doubles,",
+        "the four low ones an",
+        "octave up."
       ]
     },
     {
@@ -96,16 +100,18 @@
         "0 = follow the pad.",
         "Human: loose feel.",
         "Mute: palm-mute chug.",
-        "Chord: 0 steps strum",
-        "the chord; off = rest.",
+        "Chord: 0 strums,",
+        "off = rest.",
+        "Ch.In: a new chord",
+        "waits for the next",
+        "bar, 1/2, 1/4, 1/8",
+        "or 1/16; off = now.",
         "Dive/Glide: dip per",
-        "step, summed with arm.",
+        "step, plus arm.",
         "At>Fx: pad pressure",
         "to Bandamp Press.",
-        "At.Thru on Parts:",
-        "EAT keeps pressure",
-        "from the synth so it",
-        "does not dive twice."
+        "At.Thru EAT stops",
+        "the synth diving twice."
       ]
     }
   ]

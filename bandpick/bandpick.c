@@ -23,7 +23,7 @@
 
 #include "voicings.h"
 
-#define BP_VERSION "0.2.6"
+#define BP_VERSION "0.2.7"
 
 /* ---- parameters ------------------------------------------------------------- */
 
@@ -105,7 +105,7 @@ static const pdef_t kP[NPARAMS] = {
     [P_PATTERN] = {"pattern", "PATTERN", 1, 0, 1, 1, "OFF,ON", NULL},
     [P_TREM]    = {"trem",  "TREM",  1, 0, 1, 1, "OFF,ON", NULL},
     [P_CHORD]   = {"chord", "CHORD", 1, 0, 1, 1, "OFF,ON", NULL},
-    [P_QUANT]   = {"quant", "CH.IN", 1, 0, 5, 0, "OFF,BAR,1/2,1/4,1/8,1/16", NULL},
+    [P_QUANT]   = {"quant", "CH.HIT", 1, 0, 5, 0, "OFF,BAR,1/2,1/4,1/8,1/16", NULL},
     [P_TWELVE]  = {"twelve", "12STR", 1, 0, 1, 0, "OFF,ON", NULL},
     [P_STEP1 + 0] = {"step1", "STEP 1", 0, 0, 6, 0, NULL, NULL},
     [P_STEP1 + 1] = {"step2", "STEP 2", 0, 0, 6, 1, NULL, NULL},

@@ -2,7 +2,7 @@
   "id": "bandpick",
   "name": "Bandpick",
   "abbrev": "BPK",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "api_version": 2,
   "component_type": "midi_fx",
   "description": "Band-voiced guitar strummer, string picker and tremolo arm in one, each switchable.",
@@ -37,7 +37,7 @@
             {"key": "division", "short_name": "Rate", "name": "Rate", "type": "enum", "options_as_string": true, "options": ["1/4", "1/8", "1/16"], "default": 1},
             {"key": "sync", "short_name": "Sync", "name": "Sync", "type": "enum", "options_as_string": true, "options": ["Free", "Clock"], "default": 0},
             {"key": "length", "short_name": "Length", "name": "Length", "type": "int", "min": 1, "max": 8, "default": 8, "step": 1},
-            {"key": "quant", "short_name": "Ch.In", "name": "Chord In", "type": "enum", "options_as_string": true, "options": ["OFF", "BAR", "1/2", "1/4", "1/8", "1/16"], "default": 0},
+            {"key": "quant", "short_name": "Cho Hit", "name": "Chord Hit", "type": "enum", "options_as_string": true, "options": ["OFF", "BAR", "1/2", "1/4", "1/8", "1/16"], "default": 0},
             {"level": "steps", "label": "Steps"},
             {"level": "play", "label": "Play"}
           ],

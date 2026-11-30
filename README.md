@@ -18,11 +18,11 @@ Copy the module to the Move's Schwung MIDI FX folder:
 
 ```sh
 strummm/dist/strummm/{dsp.so,module.json,help.json} \
-  → move.local:/data/UserData/schwung/modules/midi_fx/strummm/
+  → move.local:/data/UserData/schwung/modules/midi_fx/bandpick/
 chmod 755 dsp.so
 ```
 
-It then appears in the Schwung module browser and at `http://move.local:7700/modules/strummm`.
+It then appears in the Schwung module browser and at `http://move.local:7700/modules/bandpick`.
 Reload the module after replacing `dsp.so`.
 
 ## Build
@@ -32,6 +32,13 @@ Needs Docker (aarch64 cross-compiler image, no credentials):
 ```sh
 bash strummm/build.sh        # → strummm/dist/strummm-module.tar.gz
 ```
+
+## Why the module id is still `bandpick`
+
+The host keys saved work by module id: a set stores the id per chain slot, and user presets
+live in `/data/UserData/schwung/presets/<module-id>/`. Renaming the id would leave every
+existing set pointing at a module that no longer exists and hide past presets. So the id stays
+`bandpick` — invisible in the UI, where the module, its pages and its chain tag read STRUMMM.
 
 ## Layout
 

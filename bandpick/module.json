@@ -2,7 +2,7 @@
   "id": "bandpick",
   "name": "Bandpick",
   "abbrev": "BPK",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "api_version": 2,
   "component_type": "midi_fx",
   "description": "Band-voiced guitar strummer, string picker and tremolo arm in one, each switchable.",
@@ -37,10 +37,11 @@
             {"key": "division", "short_name": "Rate", "name": "Rate", "type": "enum", "options_as_string": true, "options": ["1/4", "1/8", "1/16"], "default": 1},
             {"key": "sync", "short_name": "Sync", "name": "Sync", "type": "enum", "options_as_string": true, "options": ["Free", "Clock"], "default": 0},
             {"key": "length", "short_name": "Length", "name": "Length", "type": "int", "min": 1, "max": 8, "default": 8, "step": 1},
+            {"key": "quant", "short_name": "Ch.In", "name": "Chord In", "type": "enum", "options_as_string": true, "options": ["OFF", "BAR", "1/2", "1/4", "1/8", "1/16"], "default": 0},
             {"level": "steps", "label": "Steps"},
             {"level": "play", "label": "Play"}
           ],
-          "knobs": ["preset", "strings", "bpm", "division", "sync", "length"]
+          "knobs": ["preset", "strings", "bpm", "division", "sync", "length", "quant"]
         },
         "steps": {
           "name": "Pick Steps",
@@ -66,10 +67,9 @@
             {"key": "glide", "short_name": "Glide", "name": "Dive Glide", "type": "int", "min": 0, "max": 100, "default": 50, "step": 1},
             {"key": "atfx", "short_name": "At>Fx", "name": "Pressure To FX", "type": "enum", "options_as_string": true, "options": ["OFF", "FX1", "FX2"], "default": 0},
             {"key": "chord", "short_name": "Chord", "name": "Chord Strum", "type": "enum", "options_as_string": true, "options": ["OFF", "ON"], "default": 1},
-            {"key": "quant", "short_name": "Ch.In", "name": "Chord In", "type": "enum", "options_as_string": true, "options": ["OFF", "BAR", "1/2", "1/4", "1/8", "1/16"], "default": 0},
             {"level": "arm", "label": "Arm"}
           ],
-          "knobs": ["velo", "human", "mute", "dive", "glide", "atfx", "chord", "quant"]
+          "knobs": ["velo", "human", "mute", "dive", "glide", "atfx", "chord"]
         },
         "arm": {
           "name": "Tremolo Arm",

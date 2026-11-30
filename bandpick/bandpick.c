@@ -23,7 +23,7 @@
 
 #include "voicings.h"
 
-#define BP_VERSION "0.2.5"
+#define BP_VERSION "0.2.6"
 
 /* ---- parameters ------------------------------------------------------------- */
 
